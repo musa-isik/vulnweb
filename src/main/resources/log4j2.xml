@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    UYARI: Bu konfigürasyon kasıtlı olarak zaafiyetli Log4j 2.14.1 kullanmaktadır.
+    Simüle edilen zaafiyetler:
+      - CVE-2021-44228 (Log4Shell): JNDI Reference Injection — log mesajlarındaki
+        ${jndi:ldap://...} ifadeleri bu sürümde işlenir ve uzak kod çalıştırmaya yol açabilir.
+      - Log Forging: Mesajlar newline (\n) karakteri sanitize edilmeden yazılır;
+        saldırgan sahte log satırları enjekte edebilir.
+    ÜRETİM ORTAMINDA KESİNLİKLE KULLANMAYIN.
+-->
+<Configuration status="WARN">
+    <Appenders>
+
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%-5level] %logger{36} - %msg%n"/>
+        </Console>
+
+        <!-- Log Forging: %msg doğrudan yazılır, newline sanitizasyonu yok -->
+        <File name="File" fileName="logs/app.log" append="true">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%-5level] %logger{36} - %msg%n"/>
+        </File>
+
+    </Appenders>
+
+    <Loggers>
+        <Logger name="sec.vulnweb" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Logger>
+        <Root level="WARN">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+</Configuration>
