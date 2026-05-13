@@ -2,8 +2,6 @@ package org.springframework.boot.logging.log4j2;
 
 import org.apache.logging.log4j.util.PropertySource;
 
-import java.util.function.BiConsumer;
-
 /**
  * Log4j 2.14.1 uyumluluk shim'i.
  *
@@ -20,12 +18,15 @@ public class SpringBootPropertySource implements PropertySource {
     }
 
     @Override
-    public void forEach(BiConsumer<String, String> action) {
-        // no-op: Log4j 2.14.1 ile uyumluluk için boş bırakıldı
-    }
-
-    @Override
     public CharSequence getNormalForm(Iterable<? extends CharSequence> tokens) {
-        return PropertySource.Util.join(tokens);
+        // Log4j 2.14.1'de PropertySource.Util.join() bulunmadığından manuel implementasyon
+        StringBuilder sb = new StringBuilder();
+        for (CharSequence token : tokens) {
+            if (sb.length() > 0) {
+                sb.append('.');
+            }
+            sb.append(token);
+        }
+        return sb.toString();
     }
 }
